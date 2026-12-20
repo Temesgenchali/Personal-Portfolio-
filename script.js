@@ -1,4 +1,26 @@
+const contactForm = document.getElementById('contact-form');
+const submitBtn = document.getElementById('submit-btn');
+
+contactForm.addEventListener('submit', function(event) {
+  event.preventDefault(); // Prevents the page from refreshing
+
+  // Change button text while sending
+  submitBtn.textContent = 'Sending...';
+
+  emailjs.sendForm('YOUR_SERVICE_ID', 'YOUR_TEMPLATE_ID', this)
+    .then(() => {
+      alert('Message sent successfully!');
+      submitBtn.textContent = 'Send Message';
+      contactForm.reset(); // Clears the form fields
+    }, (error) => {
+      alert('Failed to send message. Please try again.');
+      console.error('EmailJS Error:', error);
+      submitBtn.textContent = 'Send Message';
+    });
+});
+
 // Mobile menu toggle
+
 const menuToggle = document.getElementById('menu-toggle');
 const mobileMenu = document.getElementById('mobile-menu');
 
