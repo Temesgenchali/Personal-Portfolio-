@@ -1,27 +1,29 @@
+// Contact form (EmailJS)
 const contactForm = document.getElementById('contact-form');
 const submitBtn = document.getElementById('submit-btn');
+const buttonContent = submitBtn.innerHTML; // keeps the icon
 
-contactForm.addEventListener('submit', function(event) {
-  event.preventDefault(); // Prevents the page from refreshing
+contactForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    submitBtn.textContent = 'Sending...';
+    submitBtn.disabled = true;
 
-  // Change button text while sending
-  submitBtn.textContent = 'Sending...';
-
-  emailjs.sendForm('service_wak5za1', 'template_une9arg', this)
-    .then(() => {
-      alert('Message sent successfully!');
-      submitBtn.textContent = 'Send Message';
-      contactForm.reset(); // Clears the form fields
-    }, (error) => {
-      alert('Failed to send message. Please try again.');
-      console.error('EmailJS Error:', error);
-      submitBtn.textContent = 'Send Message';
-    });
+    emailjs.sendForm('service_wak5za1', 'template_une9arg', this)
+        .then(() => {
+            alert('Message sent successfully!');
+            contactForm.reset();
+        })
+        .catch((error) => {
+            console.error('EmailJS Error:', error);
+            alert('Failed to send message. Please try again.');
+        })
+        .finally(() => {
+            submitBtn.innerHTML = buttonContent;
+            submitBtn.disabled = false;
+        });
 });
 
-
 // Mobile menu toggle
-
 const menuToggle = document.getElementById('menu-toggle');
 const mobileMenu = document.getElementById('mobile-menu');
 
@@ -29,89 +31,60 @@ menuToggle.addEventListener('click', () => {
     mobileMenu.classList.toggle('hidden');
 });
 
-// Smooth scrolling for navigation links
+// Highlight the active navigation link
+function setActiveLink(id) {
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === id);
+    });
+}
+
+// Smooth scrolling
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
-
         const targetId = this.getAttribute('href');
-        const targetElement = document.querySelector(targetId);
+        if (targetId === '#') return;
 
-        if (targetElement) {
-            window.scrollTo({
-                top: targetElement.offsetTop - 80,
-                behavior: 'smooth'
-            });
-
-            // Close mobile menu if open
-            if (!mobileMenu.classList.contains('hidden')) {
-                mobileMenu.classList.add('hidden');
-            }
-
-            // Update active link
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.remove('active');
-            });
-            this.classList.add('active');
+        const target = document.querySelector(targetId);
+        if (target) {
+            window.scrollTo({ top: target.offsetTop - 80, behavior: 'smooth' });
+            mobileMenu.classList.add('hidden');
+            setActiveLink(targetId);
         }
     });
 });
 
-// Update active link on scroll
+// Active link and back-to-top button on scroll
+const backToTop = document.getElementById('back-to-top');
+
 window.addEventListener('scroll', () => {
-    const scrollPosition = window.scrollY;
+    const position = window.scrollY;
 
     document.querySelectorAll('section').forEach(section => {
-        const sectionTop = section.offsetTop - 100;
-        const sectionHeight = section.offsetHeight;
-        const sectionId = section.getAttribute('id');
-
-        if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-            document.querySelectorAll('.nav-link').forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${sectionId}`) {
-                    link.classList.add('active');
-                }
-            });
+        const top = section.offsetTop - 100;
+        if (position >= top && position < top + section.offsetHeight) {
+            setActiveLink('#' + section.id);
         }
     });
 
-    // Show/hide back to top button
-    const backToTopButton = document.getElementById('back-to-top');
-    if (scrollPosition > 300) {
-        backToTopButton.classList.remove('hidden');
-    } else {
-        backToTopButton.classList.add('hidden');
-    }
+    backToTop.classList.toggle('hidden', position <= 300);
 });
 
-// Back to top button
-document.getElementById('back-to-top').addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
+backToTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// Animate skill bars once
+function animateSkillBars() {
+    const skills = document.getElementById('skills');
+    if (window.scrollY <= skills.offsetTop - window.innerHeight + 200) return;
+
+    document.querySelectorAll('.skill-progress').forEach(bar => {
+        const width = bar.style.width;
+        bar.style.width = '0';
+        setTimeout(() => { bar.style.width = width; }, 100);
     });
-});
-
-// Animate skill bars on scroll
-const animateSkillBars = () => {
-    const skillBars = document.querySelectorAll('.skill-progress');
-    const skillsSection = document.getElementById('skills');
-    const skillsSectionTop = skillsSection.offsetTop;
-    const windowHeight = window.innerHeight;
-
-    if (window.scrollY > skillsSectionTop - windowHeight + 200) {
-        skillBars.forEach(bar => {
-            const width = bar.style.width;
-            bar.style.width = '0';
-            setTimeout(() => {
-                bar.style.width = width;
-            }, 100);
-        });
-
-        // Remove event listener after animation
-        window.removeEventListener('scroll', animateSkillBars);
-    }
-};
+    window.removeEventListener('scroll', animateSkillBars);
+}
 
 window.addEventListener('scroll', animateSkillBars);
