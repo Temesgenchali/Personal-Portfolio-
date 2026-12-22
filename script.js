@@ -19,6 +19,7 @@ contactForm.addEventListener('submit', function(event) {
     });
 });
 
+
 // Mobile menu toggle
 
 const menuToggle = document.getElementById('menu-toggle');
