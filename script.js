@@ -7,7 +7,7 @@ contactForm.addEventListener('submit', function(event) {
   // Change button text while sending
   submitBtn.textContent = 'Sending...';
 
-  emailjs.sendForm('service_wak5za1', 'template_iqyucmb', this)
+  emailjs.sendForm('service_wak5za1', 'template_une9arg', this)
     .then(() => {
       alert('Message sent successfully!');
       submitBtn.textContent = 'Send Message';
